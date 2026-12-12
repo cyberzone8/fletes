@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Calculadora de costos y tarifa de flete para camión Hyundai HD72.">
+  <title>Calculadora de fletes | Hyundai HD72</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f3f5f8; --panel: #fff; --ink: #172033; --muted: #647084;
+      --line: #dce2ea; --accent: #1769aa; --accent-dark: #105487;
+      --soft: #eaf3fb; --good: #e8f5ee;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px 14px 40px; background: var(--bg); color: var(--ink);
+      font: 16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+    main { max-width: 980px; margin: 0 auto; }
+    header { margin: 0 0 20px; }
+    h1 { margin: 0 0 6px; font-size: clamp(1.55rem, 4vw, 2.2rem); line-height: 1.15; }
+    h2 { margin: 0 0 14px; font-size: 1.15rem; }
+    p { margin: 6px 0; color: var(--muted); }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(280px, .9fr); gap: 18px; align-items: start; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px; box-shadow: 0 5px 18px rgba(20,35,55,.045); }
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    label { display: block; font-size: .9rem; font-weight: 650; margin-bottom: 5px; }
+    input { width: 100%; min-width: 0; padding: 11px 12px; border: 1px solid #cbd4df; border-radius: 9px;
+      background: #fff; color: var(--ink); font: inherit; }
+    input:focus { outline: 3px solid rgba(23,105,170,.16); border-color: var(--accent); }
+    .hint { display: block; margin-top: 4px; font-size: .78rem; color: var(--muted); font-weight: 400; }
+    .full { grid-column: 1 / -1; }
+    .results { position: sticky; top: 14px; }
+    .hero { padding: 16px; border-radius: 12px; background: var(--soft); margin-bottom: 14px; }
+    .hero .eyebrow { color: var(--accent-dark); font-size: .82rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+    .hero strong { display: block; margin: 2px 0; font-size: clamp(1.8rem, 5vw, 2.5rem); line-height: 1.15; }
+    .hero small { color: var(--muted); }
+    .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .metric { border: 1px solid var(--line); border-radius: 11px; padding: 12px; }
+    .metric span { display: block; color: var(--muted); font-size: .8rem; }
+    .metric b { display: block; margin-top: 3px; font-size: 1.08rem; overflow-wrap: anywhere; }
+    .breakdown { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+    .breakdown div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
+    .breakdown span { color: var(--muted); }
+    .breakdown b { text-align: right; }
+    .note { margin-top: 16px; padding: 12px 14px; border-radius: 10px; background: #fff8e8; color: #6c531d; font-size: .85rem; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    button { border: 0; border-radius: 9px; padding: 11px 15px; font: inherit; font-weight: 700; cursor: pointer; }
+    .primary { color: white; background: var(--accent); }
+    .primary:hover { background: var(--accent-dark); }
+    .secondary { color: var(--ink); background: #e9edf2; }
+    footer { margin-top: 18px; color: var(--muted); font-size: .82rem; }
+    @media (max-width: 720px) {
+      .layout { grid-template-columns: 1fr; }
+      .results { position: static; }
+    }
+    @media (max-width: 440px) {
+      .fields { grid-template-columns: 1fr; }
+      .full { grid-column: auto; }
+      .panel { padding: 16px; }
+    }
+    @media print {
+      body { background: white; padding: 0; }
+      .panel { box-shadow: none; break-inside: avoid; }
+      .actions { display: none; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Calculadora de fletes</h1>
+    <p>Estimación de costos y tarifa sugerida por kilómetro para un camión Hyundai HD72.</p>
+  </header>
+
+  <div class="layout">
+    <section class="panel" aria-labelledby="inputs-title">
+      <h2 id="inputs-title">Datos del viaje y del camión</h2>
+      <div class="fields">
+        <div>
+          <label for="truck">Camión</label>
+          <input id="truck" value="Hyundai HD72 (2002)" readonly>
+        </div>
+        <div>
+          <label for="load">Carga transportada (kg)</label>
+          <input id="load" type="number" min="0" step="100" value="4000">
+        </div>
+        <div>
+          <label for="loadedKm">Kilómetros de ida con carga</label>
+          <input id="loadedKm" type="number" min="0" step="1" value="40">
+        </div>
+        <div>
+          <label for="returnKm">Kilómetros de regreso vacío</label>
+          <input id="returnKm" type="number" min="0" step="1" value="40">
+          <span class="hint">Si vuelves con carga, ajusta este dato.</span>
+        </div>
+        <div>
+          <label for="consumption">Rendimiento (km por litro)</label>
+          <input id="consumption" type="number" min="0.1" step="0.1" value="5">
+          <span class="hint">Dato inicial estimado; reemplázalo por tu rendimiento real.</span>
+        </div>
+        <div>
+          <label for="diesel">Precio del diésel (CLP por litro)</label>
+          <input id="diesel" type="number" min="0" step="1" value="1100">
+          <span class="hint">Valor de ejemplo editable. Ingresa el precio de tu estación.</span>
+        </div>
+        <div>
+          <label for="maintenance">Mantención y neumáticos (CLP/km)</label>
+          <input id="maintenance" type="number" min="0" step="10" value="200">
+          <span class="hint">Provisión estimada por cada km recorrido.</span>
+        </div>
+        <div>
+          <label for="depreciation">Desgaste y depreciación (CLP/km)</label>
+          <input id="depreciation" type="number" min="0" step="10" value="150">
+          <span class="hint">Supuesto editable, no es una cotización.</span>
+        </div>
+        <div>
+          <label for="fixed">Otros costos por viaje (CLP)</label>
+          <input id="fixed" type="number" min="0" step="1000" value="0">
+          <span class="hint">Peajes, carga/descarga, ayudante u otros.</span>
+        </div>
+        <div>
+          <label for="margin">Margen de ganancia deseado (%)</label>
+          <input id="margin" type="number" min="0" max="90" step="1" value="20">
+          <span class="hint">Se calcula sobre el precio de venta.</span>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="primary" type="button" id="printBtn">Imprimir / Guardar PDF</button>
+        <button class="secondary" type="button" id="resetBtn">Restablecer ejemplo</button>
+      </div>
+    </section>
+
+    <aside class="panel results" aria-live="polite" aria-labelledby="results-title">
+      <h2 id="results-title">Resultado estimado</h2>
+      <div class="hero">
+        <span class="eyebrow">Tarifa sugerida por km facturado</span>
+        <strong id="rate">$0</strong>
+        <small id="rateNote">Calculada sobre los kilómetros de ida con carga.</small>
+      </div>
+      <div class="metrics">
+        <div class="metric"><span>Precio sugerido del viaje</span><b id="tripPrice">$0</b></div>
+        <div class="metric"><span>Costo total del viaje</span><b id="totalCost">$0</b></div>
+        <div class="metric"><span>Ganancia estimada</span><b id="profit">$0</b></div>
+        <div class="metric"><span>Distancia operacional</span><b id="totalKm">80 km</b></div>
+        <div class="metric"><span>Combustible requerido</span><b id="liters">16 L</b></div>
+        <div class="metric"><span>Costo operacional por km</span><b id="costPerKm">$0</b></div>
+      </div>
+      <div class="breakdown">
+        <div><span>Combustible</span><b id="fuelCost">$0</b></div>
+        <div><span>Mantención y neumáticos</span><b id="maintenanceCost">$0</b></div>
+        <div><span>Desgaste y depreciación</span><b id="depreciationCost">$0</b></div>
+        <div><span>Otros costos</span><b id="otherCost">$0</b></div>
+      </div>
+      <div class="note" id="warning">Este cálculo es una referencia. Registra consumo real, mantenciones, peajes y tiempos para ajustar la tarifa.</div>
+    </aside>
+  </div>
+
+  <footer>
+    <strong>Cómo se calcula:</strong> los costos consideran todos los kilómetros recorridos (ida + regreso).
+    La tarifa por km se divide por los kilómetros facturados de ida con carga. Así, el regreso vacío queda
+    incorporado en el precio del servicio. No incluye impuestos ni costos que no hayas ingresado.
+  </footer>
+</main>
+<script>
+  const ids = ["load","loadedKm","returnKm","consumption","diesel","maintenance","depreciation","fixed","margin"];
+  const $ = id => document.getElementById(id);
+  const clp = value => new Intl.NumberFormat("es-CL", {
+    style: "currency", currency: "CLP", maximumFractionDigits: 0
+  }).format(Number.isFinite(value) ? value : 0);
+  const num = id => Math.max(0, Number($(id).value) || 0);
+
+  function calculate() {
+    const loaded = num("loadedKm");
+    const returning = num("returnKm");
+    const distance = loaded + returning;
+    const consumption = num("consumption");
+    const diesel = num("diesel");
+    const margin = Math.min(90, num("margin")) / 100;
+    const liters = consumption > 0 ? distance / consumption : 0;
+    const fuelCost = liters * diesel;
+    const maintenanceCost = distance * num("maintenance");
+    const depreciationCost = distance * num("depreciation");
+    const otherCost = num("fixed");
+    const totalCost = fuelCost + maintenanceCost + depreciationCost + otherCost;
+    const tripPrice = margin < 1 ? totalCost / (1 - margin) : totalCost;
+    const profit = tripPrice - totalCost;
+    const rate = loaded > 0 ? tripPrice / loaded : 0;
+    const costPerKm = distance > 0 ? totalCost / distance : 0;
+
+    $("rate").textContent = clp(rate) + " / km";
+    $("tripPrice").textContent = clp(tripPrice);
+    $("totalCost").textContent = clp(totalCost);
+    $("profit").textContent = clp(profit);
+    $("totalKm").textContent = distance.toLocaleString("es-CL") + " km";
+    $("liters").textContent = liters.toLocaleString("es-CL", {maximumFractionDigits: 1}) + " L";
+    $("costPerKm").textContent = clp(costPerKm) + " / km";
+    $("fuelCost").textContent = clp(fuelCost);
+    $("maintenanceCost").textContent = clp(maintenanceCost);
+    $("depreciationCost").textContent = clp(depreciationCost);
+    $("otherCost").textContent = clp(otherCost);
+    $("rateNote").textContent = loaded > 0
+      ? `Calculada sobre ${loaded.toLocaleString("es-CL")} km facturados de ida con carga.`
+      : "Ingresa kilómetros de ida con carga para calcular la tarifa por km.";
+    $("warning").textContent = loaded === 0
+      ? "No hay kilómetros facturables. Ingresa una distancia de ida mayor que cero."
+      : "Estimación orientativa: verifica el rendimiento real del HD72 y reemplaza los supuestos de costos por tus datos. No incluye impuestos ni costos no ingresados.";
+  }
+
+  ids.forEach(id => $(id).addEventListener("input", calculate));
+  $("printBtn").addEventListener("click", () => window.print());
+  $("resetBtn").addEventListener("click", () => {
+    const defaults = {load:4000, loadedKm:40, returnKm:40, consumption:5, diesel:1100,
+      maintenance:200, depreciation:150, fixed:0, margin:20};
+    Object.entries(defaults).forEach(([id, value]) => $(id).value = value);
+    calculate();
+  });
+  calculate();
+</script>
+</body>
+</html>
